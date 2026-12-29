@@ -15,6 +15,10 @@ type ButtonProvider interface {
 	GetButton(ctx context.Context, id button.ID) (*button.Button, error)
 }
 
+type Notifier interface {
+	Welcome(ctx context.Context, chatID msginfo.ChatID) error
+}
+
 type ErrorNotifier interface {
 	ParseError(ctx context.Context, chatID msginfo.ChatID, err error) error
 }
@@ -22,15 +26,18 @@ type ErrorNotifier interface {
 type TGHandler struct {
 	cbHanlers      map[button.Operation]cbHandler
 	buttonProvider ButtonProvider
+	notifier       Notifier
 	errorNotifier  ErrorNotifier
 }
 
 func New(
 	buttonProvider ButtonProvider,
+	notifier Notifier,
 	errorNotifier ErrorNotifier,
 ) *TGHandler {
 	tgh := &TGHandler{
 		buttonProvider: buttonProvider,
+		notifier:       notifier,
 		errorNotifier:  errorNotifier,
 	}
 
