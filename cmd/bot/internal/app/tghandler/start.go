@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/Mikhalevich/tg-guess-who/internal/domain/model/msginfo"
 	"github.com/Mikhalevich/tgbot"
 )
 
@@ -12,7 +13,9 @@ func (t *TGHandler) Start(
 	msg tgbot.Message,
 	operations tgbot.Operations,
 ) error {
-	operations.SendMessage(ctx, msg.ChatID, fmt.Sprintf("start message: %s", msg.Text))
+	if err := t.notifier.Welcome(ctx, msginfo.ChatIDFromInt64(msg.ChatID)); err != nil {
+		return fmt.Errorf("welcome msg: %w", err)
+	}
 
 	return nil
 }
