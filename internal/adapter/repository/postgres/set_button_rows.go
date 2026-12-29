@@ -37,7 +37,8 @@ func (p *Postgres) SetButtonRows(
 					operation = EXCLUDED.operation,
 					is_delete_message = EXCLUDED.is_delete_message,
 					style = EXCLUDED.style,
-					payload = EXCLUDED.payload
+					payload = EXCLUDED.payload,
+					created_at = CURRENT_TIMESTAMP
 		`
 
 		dbRows = model.ToDBButtons(rows)

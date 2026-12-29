@@ -6,7 +6,9 @@ CREATE TABLE button(
     caption TEXT NOT NULL,
     operation TEXT NOT NULL,
     is_delete_message BOOLEAN NOT NULL,
-    payload BYTEA
+    payload BYTEA,
+    style TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- +migrate Down
