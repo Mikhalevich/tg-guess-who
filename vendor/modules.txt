@@ -170,6 +170,8 @@ github.com/tmc/langchaingo/internal/redirecthost
 github.com/tmc/langchaingo/llms
 github.com/tmc/langchaingo/llms/ollama
 github.com/tmc/langchaingo/llms/ollama/internal/ollamaclient
+github.com/tmc/langchaingo/llms/openai
+github.com/tmc/langchaingo/llms/openai/internal/openaiclient
 github.com/tmc/langchaingo/schema
 # github.com/uptrace/opentelemetry-go-extra/otellogrus v0.4.0
 ## explicit; go 1.26.0

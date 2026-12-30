@@ -9,40 +9,40 @@ services:
         condition: service_started
       sql-migrate:
         condition: service_completed_successfully
-      ollama:
-        condition: service_healthy
-      ollama-pull:
-        condition: service_completed_successfully
-    environment:
-      - OLLAMA_HOST=http://ollama:11434
+    #   ollama:
+    #     condition: service_healthy
+    #   ollama-pull:
+    #     condition: service_completed_successfully
+    # environment:
+    #   - OLLAMA_HOST=http://ollama:11434
     volumes:
       - ./../../config/config-bot.yaml:/app/config/config-bot.yaml
     networks:
       - bot-net
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama
-    volumes:
-      - ollama_data:/root/.ollama
-    networks:
-      - bot-net
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   networks:
+  #     - bot-net
+  #   healthcheck:
+  #     test: ["CMD", "ollama", "list"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
-  ollama-pull:
-    image: ollama/ollama:latest
-    depends_on:
-      ollama:
-        condition: service_healthy
-    environment:
-      - OLLAMA_HOST=http://ollama:11434
-    entrypoint: ["/bin/sh", "-c", "ollama pull gemma4:e4b"]
-    networks:
-      - bot-net
+  # ollama-pull:
+  #   image: ollama/ollama:latest
+  #   depends_on:
+  #     ollama:
+  #       condition: service_healthy
+  #   environment:
+  #     - OLLAMA_HOST=http://ollama:11434
+  #   entrypoint: ["/bin/sh", "-c", "ollama pull gemma4:e4b"]
+  #   networks:
+  #     - bot-net
 
   jaeger:
     image: jaegertracing/all-in-one:1.57

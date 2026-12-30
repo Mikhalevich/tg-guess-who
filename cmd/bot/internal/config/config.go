@@ -1,10 +1,11 @@
 package config
 
 type Config struct {
-	LogLevel string   `yaml:"log_level" required:"true"`
-	Tracing  Tracing  `yaml:"tracing" required:"true"`
-	Bot      Bot      `yaml:"bot" required:"true"`
-	Postgres Postgres `yaml:"postgres" required:"true"`
+	LogLevel   string     `yaml:"log_level" required:"true"`
+	Tracing    Tracing    `yaml:"tracing" required:"true"`
+	Bot        Bot        `yaml:"bot" required:"true"`
+	Postgres   Postgres   `yaml:"postgres" required:"true"`
+	OpenRouter OpenRouter `yaml:"open_router" required:"true"`
 }
 
 func (c *Config) Level() string {
@@ -32,4 +33,9 @@ type Bot struct {
 
 type Postgres struct {
 	Connection string `yaml:"connection" required:"true"`
+}
+
+type OpenRouter struct {
+	Model string `yaml:"model" required:"true"`
+	Token string `yaml:"token" required:"true"`
 }

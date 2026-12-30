@@ -11,7 +11,7 @@ import (
 
 	"github.com/Mikhalevich/tg-guess-who/cmd/bot/internal/app"
 	"github.com/Mikhalevich/tg-guess-who/cmd/bot/internal/config"
-	"github.com/Mikhalevich/tg-guess-who/internal/adapter/llm/ollama"
+	"github.com/Mikhalevich/tg-guess-who/internal/adapter/llm/openrouter"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/messagesender"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/driver"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/pgbutton"
@@ -36,7 +36,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 	}
 	defer dbCleanup()
 
-	ollamaLLM, err := ollama.New("gemma4:e4b")
+	openRouterLLM, err := openrouter.New(cfg.OpenRouter.Model, cfg.OpenRouter.Token)
 	if err != nil {
 		return fmt.Errorf("create gemma4 llm provider: %w", err)
 	}
@@ -47,7 +47,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 
 		msgSender           = messagesender.New(botAPI)
 		messageService      = messagesvc.New(msgSender, msgSender, pgbutton.New(transactor))
-		gameService         = gamesvc.New(testrepo.New(), ollamaLLM)
+		gameService         = gamesvc.New(testrepo.New(), openRouterLLM)
 		notificationService = notificationsvc.New(
 			messageService,
 			msgSender,
