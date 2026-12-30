@@ -15,6 +15,21 @@ type ButtonProvider interface {
 	GetButton(ctx context.Context, id button.ID) (*button.Button, error)
 }
 
+type StartGameUsecase interface {
+	StartGame(
+		ctx context.Context,
+		chatID msginfo.ChatID,
+	) error
+}
+
+type GameQuestionUsecase interface {
+	Question(
+		ctx context.Context,
+		chatID msginfo.ChatID,
+		question string,
+	) error
+}
+
 type Notifier interface {
 	Welcome(ctx context.Context, chatID msginfo.ChatID) error
 }
@@ -24,21 +39,27 @@ type ErrorNotifier interface {
 }
 
 type TGHandler struct {
-	cbHanlers      map[button.Operation]cbHandler
-	buttonProvider ButtonProvider
-	notifier       Notifier
-	errorNotifier  ErrorNotifier
+	cbHanlers           map[button.Operation]cbHandler
+	buttonProvider      ButtonProvider
+	startGameUsecase    StartGameUsecase
+	gameQuestionUsecase GameQuestionUsecase
+	notifier            Notifier
+	errorNotifier       ErrorNotifier
 }
 
 func New(
 	buttonProvider ButtonProvider,
+	startGameUsecase StartGameUsecase,
+	gameQuestionUsecase GameQuestionUsecase,
 	notifier Notifier,
 	errorNotifier ErrorNotifier,
 ) *TGHandler {
 	tgh := &TGHandler{
-		buttonProvider: buttonProvider,
-		notifier:       notifier,
-		errorNotifier:  errorNotifier,
+		buttonProvider:      buttonProvider,
+		startGameUsecase:    startGameUsecase,
+		gameQuestionUsecase: gameQuestionUsecase,
+		notifier:            notifier,
+		errorNotifier:       errorNotifier,
 	}
 
 	tgh.registerCBHandlers()

@@ -11,6 +11,10 @@ github.com/cenkalti/backoff/v7
 # github.com/cespare/xxhash/v2 v2.3.0
 ## explicit; go 1.11
 github.com/cespare/xxhash/v2
+# github.com/dlclark/regexp2 v1.12.0
+## explicit; go 1.13
+github.com/dlclark/regexp2
+github.com/dlclark/regexp2/syntax
 # github.com/go-logr/logr v1.4.4
 ## explicit; go 1.18
 github.com/go-logr/logr
@@ -64,8 +68,9 @@ github.com/jinzhu/configor
 ## explicit; go 1.10
 github.com/jmoiron/sqlx
 github.com/jmoiron/sqlx/reflectx
-# github.com/kr/text v0.2.0
-## explicit
+# github.com/pkoukk/tiktoken-go v0.1.6
+## explicit; go 1.19
+github.com/pkoukk/tiktoken-go
 # github.com/rogpeppe/go-internal v1.16.0
 ## explicit; go 1.25
 # github.com/sirupsen/logrus v1.10.2
@@ -78,6 +83,15 @@ github.com/stretchr/testify/assert/yaml
 github.com/stretchr/testify/internal/difflib
 github.com/stretchr/testify/internal/spew
 github.com/stretchr/testify/require
+# github.com/tmc/langchaingo v0.1.22
+## explicit; go 1.26.0
+github.com/tmc/langchaingo/callbacks
+github.com/tmc/langchaingo/httputil
+github.com/tmc/langchaingo/internal/redirecthost
+github.com/tmc/langchaingo/llms
+github.com/tmc/langchaingo/llms/ollama
+github.com/tmc/langchaingo/llms/ollama/internal/ollamaclient
+github.com/tmc/langchaingo/schema
 # github.com/uptrace/opentelemetry-go-extra/otellogrus v0.4.0
 ## explicit; go 1.26.0
 github.com/uptrace/opentelemetry-go-extra/otellogrus
@@ -161,7 +175,7 @@ go.uber.org/mock/gomock
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
 go.yaml.in/yaml/v3
-# golang.org/x/net v0.63.0
+# golang.org/x/net v0.64.0
 ## explicit; go 1.26.0
 golang.org/x/net/http/httpguts
 golang.org/x/net/http2

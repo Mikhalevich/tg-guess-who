@@ -10,12 +10,17 @@ import (
 
 	"github.com/Mikhalevich/tg-guess-who/cmd/bot/internal/app"
 	"github.com/Mikhalevich/tg-guess-who/cmd/bot/internal/config"
+	"github.com/Mikhalevich/tg-guess-who/internal/adapter/llm/ollama"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/messagesender"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/driver"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/transaction"
+	"github.com/Mikhalevich/tg-guess-who/internal/adapter/testrepo"
+	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/gamesvc"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/messagesvc"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/notificationsvc"
+	"github.com/Mikhalevich/tg-guess-who/internal/domain/usecase/question"
+	"github.com/Mikhalevich/tg-guess-who/internal/domain/usecase/startgame"
 )
 
 func StartBot(ctx context.Context, cfg config.Config) error {
@@ -30,19 +35,30 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 	}
 	defer dbCleanup()
 
+	ollamaLLM, err := ollama.New("gemma4:e4b")
+	if err != nil {
+		return fmt.Errorf("create gemma4 llm provider: %w", err)
+	}
+
 	var (
 		msgSender           = messagesender.New(botAPI)
 		messageService      = messagesvc.New(msgSender, msgSender, pgDB)
+		gameService         = gamesvc.New(testrepo.New(), ollamaLLM)
 		notificationService = notificationsvc.New(
 			messageService,
 			msgSender,
 		)
+
+		startGameUsecase    = startgame.New(gameService, notificationService)
+		gameQuestionUsecase = question.New(gameService, notificationService)
 	)
 
 	if err := app.Start(
 		ctx,
 		cfg.Bot,
 		messageService,
+		startGameUsecase,
+		gameQuestionUsecase,
 		notificationService,
 		notificationService,
 		func(ctx context.Context) error {
