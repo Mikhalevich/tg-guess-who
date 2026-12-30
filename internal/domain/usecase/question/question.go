@@ -21,12 +21,15 @@ type NofificationService interface {
 	QuestionReply(
 		ctx context.Context,
 		chatID msginfo.ChatID,
-		msg string,
+		description string,
+		clarification string,
 	) error
 
 	CompleteGame(
 		ctx context.Context,
 		chatID msginfo.ChatID,
+		secret string,
+		category string,
 		description string,
 		accuracy int,
 		accuracyDescription string,
@@ -62,7 +65,12 @@ func (u *Usecase) Question(
 
 	switch reply.GameStatus {
 	case game.StatusInProgress:
-		if err := u.notificationService.QuestionReply(ctx, chatID, reply.Description); err != nil {
+		if err := u.notificationService.QuestionReply(
+			ctx,
+			chatID,
+			reply.Description,
+			reply.Clarification,
+		); err != nil {
 			return fmt.Errorf("question reply: %w", err)
 		}
 
@@ -70,6 +78,8 @@ func (u *Usecase) Question(
 		if err := u.notificationService.CompleteGame(
 			ctx,
 			chatID,
+			reply.Secret,
+			reply.Category,
 			reply.Description,
 			reply.Accuracy,
 			reply.AccuracyDescription,

@@ -10,6 +10,8 @@ import (
 func (s *Service) CompleteGame(
 	ctx context.Context,
 	chatID msginfo.ChatID,
+	secret string,
+	category string,
 	description string,
 	accuracy int,
 	accuracyDescription string,
@@ -22,8 +24,10 @@ func (s *Service) CompleteGame(
 			ChatID: chatID,
 			Type:   msginfo.MessageTypeMarkdown,
 			Text: fmt.Sprintf(
-				"%s\nAccuracy: *%d* \\(%s\\)\nCreativity: *%d* \\(%s\\)",
+				"%s\n*%s* \\(%s\\)\n🎯: *%d* \\(%s\\)\n🎨: *%d* \\(%s\\)",
 				s.escaper.EscapeMarkdown(description),
+				s.escaper.EscapeMarkdown(secret),
+				s.escaper.EscapeMarkdown(category),
 				accuracy,
 				s.escaper.EscapeMarkdown(accuracyDescription),
 				creativity,

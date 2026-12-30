@@ -12,7 +12,10 @@ import (
 
 type QuestionResponse struct {
 	GameStatus            game.Status
+	Secret                string
+	Category              string
 	Description           string
+	Clarification         string
 	Accuracy              int
 	AccuracyDescription   string
 	Creativity            int
@@ -66,14 +69,15 @@ func (s *Service) Question(
 	switch rsp.Status {
 	case promt.StatusInProgress:
 		return &QuestionResponse{
-			GameStatus:  game.StatusInProgress,
-			Description: *rsp.Answer,
+			GameStatus:    game.StatusInProgress,
+			Description:   toString(rsp.Answer),
+			Clarification: toString(rsp.Clarification),
 		}, nil
 
 	case promt.StatusError:
 		return &QuestionResponse{
 			GameStatus:  game.StatusInProgress,
-			Description: *rsp.ErrorDescription,
+			Description: toString(rsp.ErrorDescription),
 		}, nil
 
 	case promt.StatusEnd:
@@ -99,10 +103,28 @@ func (s *Service) processEndStatus(
 
 	return &QuestionResponse{
 		GameStatus:            game.StatusCompleted,
-		Description:           *rsp.Description,
-		Accuracy:              *rsp.Accuracy,
-		AccuracyDescription:   *rsp.AccuracyDescription,
-		Creativity:            *rsp.Creativity,
-		CreativityDescription: *rsp.CreativityDescription,
+		Secret:                toString(rsp.Secret),
+		Category:              toString(rsp.Category),
+		Description:           toString(rsp.Description),
+		Accuracy:              toInt(rsp.Accuracy),
+		AccuracyDescription:   toString(rsp.AccuracyDescription),
+		Creativity:            toInt(rsp.Creativity),
+		CreativityDescription: toString(rsp.CreativityDescription),
 	}, nil
+}
+
+func toInt(i *int) int {
+	if i == nil {
+		return 0
+	}
+
+	return *i
+}
+
+func toString(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return *s
 }
