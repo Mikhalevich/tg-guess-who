@@ -5,12 +5,6 @@ import (
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
-
-	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/messagesvc"
-)
-
-var (
-	_ messagesvc.ButtonRepository = (*Postgres)(nil)
 )
 
 type Driver interface {

@@ -2,6 +2,7 @@ package setup
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
 	"github.com/go-telegram/bot"
@@ -12,8 +13,8 @@ import (
 	"github.com/Mikhalevich/tg-guess-who/cmd/bot/internal/config"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/llm/ollama"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/messagesender"
-	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/driver"
+	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/pgbutton"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/transaction"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/testrepo"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/gamesvc"
@@ -29,7 +30,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 		return fmt.Errorf("creating bot api: %w", err)
 	}
 
-	pgDB, dbCleanup, err := MakePostgres(cfg.Postgres)
+	dbConn, driver, dbCleanup, err := MakePgConnection(cfg.Postgres)
 	if err != nil {
 		return fmt.Errorf("make postgres: %w", err)
 	}
@@ -41,8 +42,11 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 	}
 
 	var (
+		sqlxDBConn = sqlx.NewDb(dbConn, driver)
+		transactor = transaction.New(transaction.NewSqlxDB(sqlxDBConn))
+
 		msgSender           = messagesender.New(botAPI)
-		messageService      = messagesvc.New(msgSender, msgSender, pgDB)
+		messageService      = messagesvc.New(msgSender, msgSender, pgbutton.New(transactor))
 		gameService         = gamesvc.New(testrepo.New(), ollamaLLM)
 		notificationService = notificationsvc.New(
 			messageService,
@@ -74,25 +78,19 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 	return nil
 }
 
-func MakePostgres(cfg config.Postgres) (*postgres.Postgres, func(), error) {
+func MakePgConnection(cfg config.Postgres) (*sql.DB, string, func(), error) {
 	driver := driver.NewPgx()
 
 	dbConn, err := otelsql.Open(driver.Name(), cfg.Connection)
 	if err != nil {
-		return nil, nil, fmt.Errorf("open database: %w", err)
+		return nil, "", nil, fmt.Errorf("open database: %w", err)
 	}
 
 	if err := dbConn.Ping(); err != nil {
-		return nil, nil, fmt.Errorf("ping: %w", err)
+		return nil, "", nil, fmt.Errorf("ping: %w", err)
 	}
 
-	var (
-		sqlxDBConn = sqlx.NewDb(dbConn, driver.Name())
-		transactor = transaction.New(transaction.NewSqlxDB(sqlxDBConn))
-		p          = postgres.New(driver, transactor)
-	)
-
-	return p, func() {
+	return dbConn, driver.Name(), func() {
 		dbConn.Close()
 	}, nil
 }
