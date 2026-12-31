@@ -7,6 +7,7 @@ import (
 
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/model/game"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/model/msginfo"
+	"github.com/Mikhalevich/tg-guess-who/internal/domain/model/perror"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/model/promt"
 )
 
@@ -14,6 +15,10 @@ func (s *Service) Start(
 	ctx context.Context,
 	chatID msginfo.ChatID,
 ) error {
+	if s.isGameAlreadyExists(ctx, chatID) {
+		return perror.AlreadyExists("game already started")
+	}
+
 	var (
 		llmPromt promt.Promt
 		msgs     = []string{llmPromt.StartGame("")}
@@ -45,19 +50,34 @@ func (s *Service) Start(
 		ID:       game.IDFromString(uuid.NewV7().String()),
 		ChatID:   chatID,
 		Status:   game.StatusInProgress,
-		Secret:   *rsp.Secret,
-		Category: *rsp.Category,
+		Secret:   toString(rsp.Secret),
+		Category: toString(rsp.Category),
 	}
 
-	if err := s.repository.CreateGame(ctx, newGame); err != nil {
-		return fmt.Errorf("create game: %w", err)
-	}
+	if err := s.transator.Transaction(ctx, func(ctx context.Context) error {
+		if err := s.repository.CreateGame(ctx, newGame); err != nil {
+			return fmt.Errorf("create game: %w", err)
+		}
 
-	msgs = append(msgs, rawContent)
+		msgs = append(msgs, rawContent)
 
-	if err := s.repository.AddGameMessages(ctx, newGame.ID, msgs); err != nil {
-		return fmt.Errorf("add game messages: %w", err)
+		if err := s.repository.AddMessages(ctx, newGame.ID, msgs); err != nil {
+			return fmt.Errorf("add game messages: %w", err)
+		}
+
+		return nil
+	}); err != nil {
+		return fmt.Errorf("transaction: %w", err)
 	}
 
 	return nil
+}
+
+func (s *Service) isGameAlreadyExists(ctx context.Context, chatID msginfo.ChatID) bool {
+	_, err := s.repository.GetActiveGameByChatID(ctx, chatID)
+	if err != nil && perror.IsType(err, perror.TypeNotFound) {
+		return false
+	}
+
+	return true
 }

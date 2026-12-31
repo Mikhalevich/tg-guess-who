@@ -21,6 +21,10 @@ const (
 	StatusCompleted  Status = "completed"
 )
 
+func (s Status) String() string {
+	return string(s)
+}
+
 type Game struct {
 	ID       ID
 	ChatID   msginfo.ChatID

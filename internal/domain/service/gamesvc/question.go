@@ -36,7 +36,7 @@ func (s *Service) Question(
 		return nil, fmt.Errorf("get active game by chat_id: %w", err)
 	}
 
-	msgs, err := s.repository.GetGameMessages(ctx, currGame.ID)
+	msgs, err := s.repository.GetMessages(ctx, currGame.ID)
 	if err != nil {
 		return nil, fmt.Errorf("get game messages: %w", err)
 	}
@@ -58,14 +58,37 @@ func (s *Service) Question(
 		return nil, fmt.Errorf("parse llm response: %w", err)
 	}
 
-	if err := s.repository.AddGameMessages(
-		ctx,
-		currGame.ID,
-		[]string{question, rawContent},
-	); err != nil {
-		return nil, fmt.Errorf("add game messages: %w", err)
+	var queryResponse *QuestionResponse
+
+	if err := s.transator.Transaction(ctx, func(ctx context.Context) error {
+		if err := s.repository.AddMessages(
+			ctx,
+			currGame.ID,
+			[]string{question, rawContent},
+		); err != nil {
+			return fmt.Errorf("add game messages: %w", err)
+		}
+
+		queryRsp, err := s.processResponseStatus(ctx, rsp, currGame)
+		if err != nil {
+			return fmt.Errorf("proces response status: %w", err)
+		}
+
+		queryResponse = queryRsp
+
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("transaction: %w", err)
 	}
 
+	return queryResponse, nil
+}
+
+func (s *Service) processResponseStatus(
+	ctx context.Context,
+	rsp promt.Response,
+	currGame game.Game,
+) (*QuestionResponse, error) {
 	switch rsp.Status {
 	case promt.StatusInProgress:
 		return &QuestionResponse{
@@ -81,21 +104,21 @@ func (s *Service) Question(
 		}, nil
 
 	case promt.StatusEnd:
-		return s.processEndStatus(ctx, currGame.ID, rsp)
+		return s.processEndStatus(ctx, currGame, rsp)
 
 	default:
-		return nil, fmt.Errorf("invalid response status: %w", err)
+		return nil, fmt.Errorf("invalid response status: %v", rsp.Status)
 	}
 }
 
 func (s *Service) processEndStatus(
 	ctx context.Context,
-	gameID game.ID,
+	currGame game.Game,
 	rsp promt.Response,
 ) (*QuestionResponse, error) {
 	if err := s.repository.CompleteGame(
 		ctx,
-		gameID,
+		currGame.ID,
 		game.StatusCompleted,
 	); err != nil {
 		return nil, fmt.Errorf("complete game: %w", err)
@@ -103,8 +126,8 @@ func (s *Service) processEndStatus(
 
 	return &QuestionResponse{
 		GameStatus:            game.StatusCompleted,
-		Secret:                toString(rsp.Secret),
-		Category:              toString(rsp.Category),
+		Secret:                currGame.Secret,
+		Category:              currGame.Category,
 		Description:           toString(rsp.Description),
 		Accuracy:              toInt(rsp.Accuracy),
 		AccuracyDescription:   toString(rsp.AccuracyDescription),

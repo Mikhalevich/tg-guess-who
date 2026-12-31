@@ -15,8 +15,8 @@ import (
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/messagesender"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/driver"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/pgbutton"
+	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/pggame"
 	"github.com/Mikhalevich/tg-guess-who/internal/adapter/repository/postgres/transaction"
-	"github.com/Mikhalevich/tg-guess-who/internal/adapter/testrepo"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/gamesvc"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/messagesvc"
 	"github.com/Mikhalevich/tg-guess-who/internal/domain/service/notificationsvc"
@@ -47,7 +47,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 
 		msgSender           = messagesender.New(botAPI)
 		messageService      = messagesvc.New(msgSender, msgSender, pgbutton.New(transactor))
-		gameService         = gamesvc.New(testrepo.New(), openRouterLLM)
+		gameService         = gamesvc.New(transactor, pggame.New(transactor), openRouterLLM)
 		notificationService = notificationsvc.New(
 			messageService,
 			msgSender,
