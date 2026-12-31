@@ -16,6 +16,7 @@ func (s *Service) Start(
 	chatID msginfo.ChatID,
 ) error {
 	if s.isGameAlreadyExists(ctx, chatID) {
+		//nolint:wrapcheck
 		return perror.AlreadyExists("game already started")
 	}
 
@@ -39,11 +40,8 @@ func (s *Service) Start(
 		return fmt.Errorf("game started response: %w", err)
 	}
 
-	switch rsp.Status {
-	case promt.StatusStart:
-
-	default:
-		return fmt.Errorf("invalid respose for start game: %w", err)
+	if rsp.Status != promt.StatusStart {
+		return fmt.Errorf("invalid respose for start game: %q", rsp.Status.String())
 	}
 
 	newGame := game.Game{

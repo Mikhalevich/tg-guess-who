@@ -45,6 +45,7 @@ func (p *PgGame) GetActiveGameByChatID(
 		game.StatusInProgress.String(),
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			//nolint:wrapcheck
 			return game.Game{}, perror.NotFound("game not found")
 		}
 

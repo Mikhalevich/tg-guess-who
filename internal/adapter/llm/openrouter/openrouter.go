@@ -56,6 +56,7 @@ func (o *OpenRouter) Content(
 		ctx,
 		msgsContent,
 		llms.WithJSONMode(),
+		//nolint:mnd
 		llms.WithTemperature(0.6),
 	)
 

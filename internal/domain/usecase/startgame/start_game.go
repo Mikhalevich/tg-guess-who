@@ -39,7 +39,7 @@ func (u *Usecase) StartGame(
 	}
 
 	if err := u.notificationService.StartGame(ctx, chatID); err != nil {
-		return fmt.Errorf("start game notificaton: %w", err)
+		return fmt.Errorf("start game notification: %w", err)
 	}
 
 	return nil

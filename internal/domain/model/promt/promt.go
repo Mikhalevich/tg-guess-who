@@ -7,6 +7,7 @@ import (
 )
 
 const (
+	//nolint:lll
 	systemPromt = `
 You are a game host bot for an unlimited version of "20 Questions".
 Respond ONLY with a single valid JSON object matching ONE of the schemas below.
@@ -41,6 +42,10 @@ const (
 	StatusInProgress Status = "IN_PROGRESS"
 	StatusEnd        Status = "END"
 )
+
+func (s Status) String() string {
+	return string(s)
+}
 
 type Response struct {
 	Status                Status  `json:"status"`
@@ -86,10 +91,11 @@ func (p Promt) ParseResponse(msg string) (Response, error) {
 	return resp, nil
 }
 
-func cleanJSON(s string) string {
-	s = strings.TrimSpace(s)
-	s = strings.TrimPrefix(s, "```json")
-	s = strings.TrimPrefix(s, "```")
-	s = strings.TrimSuffix(s, "```")
-	return strings.TrimSpace(s)
+func cleanJSON(rawJSON string) string {
+	rawJSON = strings.TrimSpace(rawJSON)
+	rawJSON = strings.TrimPrefix(rawJSON, "```json")
+	rawJSON = strings.TrimPrefix(rawJSON, "```")
+	rawJSON = strings.TrimSuffix(rawJSON, "```")
+
+	return strings.TrimSpace(rawJSON)
 }

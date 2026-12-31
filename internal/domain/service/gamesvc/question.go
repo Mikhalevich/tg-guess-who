@@ -27,10 +27,6 @@ func (s *Service) Question(
 	chatID msginfo.ChatID,
 	question string,
 ) (*QuestionResponse, error) {
-	var (
-		llmPromt promt.Promt
-	)
-
 	currGame, err := s.repository.GetActiveGameByChatID(ctx, chatID)
 	if err != nil {
 		return nil, fmt.Errorf("get active game by chat_id: %w", err)
@@ -43,11 +39,16 @@ func (s *Service) Question(
 
 	msgs = append(msgs, question)
 
+	var llmPromt promt.Promt
 	rawContent, err := s.llm.Content(
 		ctx,
 		llmPromt.Promt(),
 		msgs,
 	)
+
+	if err != nil {
+		return nil, fmt.Errorf("llm response: %w", err)
+	}
 
 	logger.FromContext(ctx).
 		WithField("raw_content", rawContent).
@@ -71,7 +72,7 @@ func (s *Service) Question(
 
 		queryRsp, err := s.processResponseStatus(ctx, rsp, currGame)
 		if err != nil {
-			return fmt.Errorf("proces response status: %w", err)
+			return fmt.Errorf("process response status: %w", err)
 		}
 
 		queryResponse = queryRsp
@@ -106,6 +107,8 @@ func (s *Service) processResponseStatus(
 	case promt.StatusEnd:
 		return s.processEndStatus(ctx, currGame, rsp)
 
+	case promt.StatusStart:
+		fallthrough
 	default:
 		return nil, fmt.Errorf("invalid response status: %v", rsp.Status)
 	}

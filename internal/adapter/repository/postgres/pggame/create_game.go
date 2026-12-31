@@ -13,7 +13,7 @@ import (
 
 func (p *PgGame) CreateGame(
 	ctx context.Context,
-	gm game.Game,
+	newGame game.Game,
 ) error {
 	var (
 		query = `
@@ -37,7 +37,7 @@ func (p *PgGame) CreateGame(
 		ctx,
 		p.transactor.ExtContext(ctx),
 		query,
-		model.ToDBGame(gm),
+		model.ToDBGame(newGame),
 	)
 
 	if err != nil {
@@ -50,6 +50,7 @@ func (p *PgGame) CreateGame(
 	}
 
 	if affected == 0 {
+		//nolint:wrapcheck
 		return perror.NoRowsUpdated()
 	}
 

@@ -50,6 +50,7 @@ func (p *PgButton) GetButton(ctx context.Context, buttonID button.ID) (*button.B
 		args...,
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			//nolint:wrapcheck
 			return nil, perror.NotFound("button not found")
 		}
 

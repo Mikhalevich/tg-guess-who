@@ -23,12 +23,12 @@ func (g Game) ToDom() game.Game {
 	}
 }
 
-func ToDBGame(gm game.Game) Game {
+func ToDBGame(domGame game.Game) Game {
 	return Game{
-		ID:       gm.ID.String(),
-		ChatID:   gm.ChatID.Int64(),
-		Status:   gm.Status.String(),
-		Secret:   gm.Secret,
-		Category: gm.Category,
+		ID:       domGame.ID.String(),
+		ChatID:   domGame.ChatID.Int64(),
+		Status:   domGame.Status.String(),
+		Secret:   domGame.Secret,
+		Category: domGame.Category,
 	}
 }

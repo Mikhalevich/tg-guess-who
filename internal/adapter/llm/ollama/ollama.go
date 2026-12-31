@@ -22,6 +22,7 @@ func New(model string) (*Ollama, error) {
 	llm, err := ollamallm.New(
 		ollamallm.WithModel(model),
 		ollamallm.WithFormat("json"),
+		//nolint:mnd
 		ollamallm.WithRunnerNumCtx(8192),
 	)
 	if err != nil {
@@ -56,6 +57,7 @@ func (o *Ollama) Content(
 		ctx,
 		msgsContent,
 		llms.WithJSONMode(),
+		//nolint:mnd
 		llms.WithTemperature(0.6),
 	)
 

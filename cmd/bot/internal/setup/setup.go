@@ -30,7 +30,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 		return fmt.Errorf("creating bot api: %w", err)
 	}
 
-	dbConn, driver, dbCleanup, err := MakePgConnection(cfg.Postgres)
+	dbConn, driver, dbCleanup, err := MakePgConnection(ctx, cfg.Postgres)
 	if err != nil {
 		return fmt.Errorf("make postgres: %w", err)
 	}
@@ -78,7 +78,7 @@ func StartBot(ctx context.Context, cfg config.Config) error {
 	return nil
 }
 
-func MakePgConnection(cfg config.Postgres) (*sql.DB, string, func(), error) {
+func MakePgConnection(ctx context.Context, cfg config.Postgres) (*sql.DB, string, func(), error) {
 	driver := driver.NewPgx()
 
 	dbConn, err := otelsql.Open(driver.Name(), cfg.Connection)
@@ -86,7 +86,7 @@ func MakePgConnection(cfg config.Postgres) (*sql.DB, string, func(), error) {
 		return nil, "", nil, fmt.Errorf("open database: %w", err)
 	}
 
-	if err := dbConn.Ping(); err != nil {
+	if err := dbConn.PingContext(ctx); err != nil {
 		return nil, "", nil, fmt.Errorf("ping: %w", err)
 	}
 

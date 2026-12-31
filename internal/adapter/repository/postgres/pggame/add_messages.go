@@ -45,6 +45,7 @@ func (p *PgGame) AddMessages(
 	}
 
 	if affected == 0 {
+		//nolint:wrapcheck
 		return perror.NoRowsUpdated()
 	}
 

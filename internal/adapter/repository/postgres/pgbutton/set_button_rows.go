@@ -67,6 +67,7 @@ func (p *PgButton) SetButtonRows(
 	}
 
 	if affected == 0 {
+		//nolint:wrapcheck
 		return perror.NoRowsUpdated()
 	}
 

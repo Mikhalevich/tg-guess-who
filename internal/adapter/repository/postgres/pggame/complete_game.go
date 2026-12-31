@@ -43,6 +43,7 @@ func (p *PgGame) CompleteGame(
 	}
 
 	if affected == 0 {
+		//nolint:wrapcheck
 		return perror.NoRowsUpdated()
 	}
 
